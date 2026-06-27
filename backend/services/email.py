@@ -12,14 +12,16 @@ import aiosmtplib
 
 
 def _cfg() -> dict:
+    # .strip() guards against stray spaces/newlines pasted into .env (a common
+    # cause of silent auth failures, e.g. "SMTP_USER= me@gmail.com").
     return {
-        "host": os.getenv("SMTP_HOST", "smtp.gmail.com"),
-        "port": int(os.getenv("SMTP_PORT", "587")),
-        "user": os.getenv("SMTP_USER", ""),
-        # Gmail app passwords are shown with spaces — strip them.
-        "password": os.getenv("SMTP_PASSWORD", "").replace(" ", ""),
-        "owner_email": os.getenv("OWNER_EMAIL", "") or os.getenv("BUSINESS_EMAIL", ""),
-        "business_name": os.getenv("BUSINESS_NAME", "Used Car Store"),
+        "host": os.getenv("SMTP_HOST", "smtp.gmail.com").strip(),
+        "port": int((os.getenv("SMTP_PORT", "587") or "587").strip()),
+        "user": os.getenv("SMTP_USER", "").strip(),
+        # Gmail app passwords are shown with spaces — remove all whitespace.
+        "password": "".join(os.getenv("SMTP_PASSWORD", "").split()),
+        "owner_email": (os.getenv("OWNER_EMAIL", "") or os.getenv("BUSINESS_EMAIL", "")).strip(),
+        "business_name": os.getenv("BUSINESS_NAME", "Used Car Store").strip(),
     }
 
 
@@ -74,21 +76,34 @@ async def _send(subject: str, html: str, reply_to: str = "") -> bool:
     msg.set_content("This message requires an HTML-capable email client.")
     msg.add_alternative(html, subtype="html")
 
-    try:
-        await aiosmtplib.send(
-            msg,
-            hostname=cfg["host"],
-            port=cfg["port"],
-            start_tls=True,
-            username=cfg["user"],
-            password=cfg["password"],
-            timeout=20,
-        )
-        print(f"[email] Sent: {subject!r} -> {cfg['owner_email']}")
-        return True
-    except Exception as exc:  # never bubble SMTP errors up to the buyer
-        print(f"[email] Send failed ({subject!r}): {exc}")
-        return False
+    # Try the configured port, then fall back to the other common Gmail port —
+    # some hosts block 587/STARTTLS but allow 465/SSL (or vice-versa).
+    attempts = [(cfg["port"], cfg["port"] == 465)]
+    if cfg["port"] == 587:
+        attempts.append((465, True))
+    elif cfg["port"] == 465:
+        attempts.append((587, False))
+
+    last = None
+    for port, implicit_tls in attempts:
+        try:
+            await aiosmtplib.send(
+                msg,
+                hostname=cfg["host"],
+                port=port,
+                username=cfg["user"],
+                password=cfg["password"],
+                use_tls=implicit_tls,        # 465 = implicit TLS
+                start_tls=not implicit_tls,  # 587 = STARTTLS
+                timeout=20,
+            )
+            print(f"[email] Sent: {subject!r} -> {cfg['owner_email']} via {cfg['host']}:{port}")
+            return True
+        except Exception as exc:  # never bubble SMTP errors up to the buyer
+            last = exc
+            print(f"[email] attempt {cfg['host']}:{port} failed: {type(exc).__name__}: {exc}")
+    print(f"[email] Send failed ({subject!r}) after {len(attempts)} attempt(s): {last}")
+    return False
 
 
 async def send_inquiry_email(inq) -> bool:
