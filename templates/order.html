@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+{% block title %}Place Your Order — {{ BUSINESS.name }}{% endblock %}
+{% block body_page %}order{% endblock %}
+
+
+{% block content %}
+<section class="section">
+  <div class="container narrow">
+    <nav class="crumbs">
+      <a href="/">Home</a><span>/</span>
+      <a href="/inventory">Inventory</a><span>/</span>
+      <span class="crumbs__current">Place Order</span>
+    </nav>
+
+    <h1 class="invhead__title">Place Your Order</h1>
+    <p class="invhead__sub">Secure your vehicle online in a few steps. No payment is taken now —
+      we'll confirm your order and walk you through finalizing it.</p>
+
+    <div class="order">
+      <!-- ── Vehicle summary (sticky) ── -->
+      <aside class="order__summary">
+        {% if v %}
+        <div class="order__media">
+          <img src="{{ v.images[0] if v.images else '/static/images/placeholder.svg' }}"
+               alt="{{ v.year }} {{ v.make }} {{ v.model }}"
+               onerror="this.onerror=null;this.src='/static/images/placeholder.svg';" />
+        </div>
+        <h3 class="order__name">{{ v.year }} {{ v.make }} {{ v.model }} {{ v.trim }}</h3>
+        <div class="order__rows">
+          <div><span>Vehicle price</span><strong class="accent">£{{ '{:,.0f}'.format(v.price) }}</strong></div>
+          <div><span>Est. monthly</span><strong>£{{ '{:,.0f}'.format(monthly) }}/mo</strong></div>
+          <div><span>Mileage</span><strong>{{ '{:,}'.format(v.mileage) }} mi</strong></div>
+          <div><span>Stock #</span><strong>{{ v.stock_number }}</strong></div>
+        </div>
+        <div class="order__live" id="orderLive">
+          <div class="order__live-row"><span>Order type</span><strong id="liveType">Full Purchase</strong></div>
+          <div class="order__live-row" id="liveDepositRow" hidden><span>Deposit today</span><strong id="liveDeposit">£0</strong></div>
+          <div class="order__live-row"><span>Fulfillment</span><strong id="liveFulfill">Pickup</strong></div>
+          <div class="order__live-row order__live-due"><span>Balance due</span><strong id="liveDue">£{{ '{:,.0f}'.format(v.price) }}</strong></div>
+        </div>
+        <a href="/vehicles/{{ v.slug }}" class="link-arrow">View full details
+          <svg viewBox="0 0 24 24" class="ic"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        {% else %}
+        <h3 class="order__name">No vehicle selected</h3>
+        <p class="muted">Choose a vehicle from our inventory to place an order.</p>
+        <a href="/inventory" class="btn btn-primary btn-block">Browse Inventory</a>
+        {% endif %}
+      </aside>
+
+      <!-- ── Checkout ── -->
+      <div class="order__main">
+        {% if v %}
+        <form id="orderForm" class="order__form card-surface"
+              data-vehicle-slug="{{ v.slug }}"
+              data-vehicle-name="{{ v.year }} {{ v.make }} {{ v.model }} {{ v.trim }}"
+              data-vehicle-price="{{ '%.0f'|format(v.price) }}"
+              data-default-deposit="{{ default_deposit }}">
+
+          <!-- Progress -->
+          <div class="stepper" id="stepper">
+            <div class="stepper__bar"><span class="stepper__fill" id="stepFill"></span></div>
+            <ol class="stepper__dots">
+              <li class="stepper__dot is-active" data-dot="0"><span>1</span><em>Order</em></li>
+              <li class="stepper__dot" data-dot="1"><span>2</span><em>Details</em></li>
+              <li class="stepper__dot" data-dot="2"><span>3</span><em>Delivery</em></li>
+              <li class="stepper__dot" data-dot="3"><span>4</span><em>Payment</em></li>
+              <li class="stepper__dot" data-dot="4"><span>5</span><em>Review</em></li>
+            </ol>
+          </div>
+
+          <!-- Step 1 — Order type -->
+          <div class="step is-active" data-step="0">
+            <h3 class="form__legend">How would you like to buy?</h3>
+            <div class="choice-grid">
+              <label class="choice is-selected">
+                <input type="radio" name="purchase_type" value="Full Purchase" checked />
+                <span class="choice__head">
+                  <svg viewBox="0 0 24 24" class="ic"><path d="M5 13l4 4L19 7"/></svg>
+                  Buy It Now
+                </span>
+                <span class="choice__desc">Commit to the full purchase. We'll confirm and arrange paperwork &amp; payment.</span>
+                <span class="choice__price">£{{ '{:,.0f}'.format(v.price) }}</span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="purchase_type" value="Reserve with Deposit" />
+                <span class="choice__head">
+                  <svg viewBox="0 0 24 24" class="ic"><path d="M12 2l2.4 7.4H22l-6 4.3 2.3 7.3-6.3-4.6L5.7 21l2.3-7.3-6-4.3h7.6z"/></svg>
+                  Reserve with Deposit
+                </span>
+                <span class="choice__desc">Hold this vehicle with a small refundable deposit while you decide.</span>
+                <span class="choice__price">Refundable deposit</span>
+              </label>
+            </div>
+
+            <div class="field deposit-field" id="depositField" hidden>
+              <label>Deposit amount</label>
+              <div class="deposit-input">
+                <span class="deposit-input__sign">£</span>
+                <input type="number" name="deposit_amount" id="depositAmount" min="100" step="50"
+                       value="{{ default_deposit }}" />
+              </div>
+              <p class="field__help">Fully refundable. Applied to your purchase price if you proceed.</p>
+            </div>
+
+            <div class="step__nav">
+              <span></span>
+              <button type="button" class="btn btn-primary" data-next>Continue
+                <svg viewBox="0 0 24 24" class="ic"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            </div>
+          </div>
+
+          <!-- Step 2 — Your details -->
+          <div class="step" data-step="1">
+            <h3 class="form__legend">Your Information</h3>
+            <div class="form__row">
+              <div class="field"><label>First name *</label><input name="first_name" required /></div>
+              <div class="field"><label>Last name *</label><input name="last_name" required /></div>
+            </div>
+            <div class="form__row">
+              <div class="field"><label>Phone *</label><input name="phone" required placeholder="07123 456789" /></div>
+              <div class="field"><label>Email *</label><input name="email" type="email" required /></div>
+            </div>
+            <div class="step__nav">
+              <button type="button" class="btn btn-outline" data-prev>
+                <svg viewBox="0 0 24 24" class="ic"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Back</button>
+              <button type="button" class="btn btn-primary" data-next>Continue
+                <svg viewBox="0 0 24 24" class="ic"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            </div>
+          </div>
+
+          <!-- Step 3 — Delivery -->
+          <div class="step" data-step="2">
+            <h3 class="form__legend">How do you want to get it?</h3>
+            <div class="choice-grid choice-grid--2">
+              <label class="choice is-selected">
+                <input type="radio" name="fulfillment" value="Pickup" checked />
+                <span class="choice__head">
+                  <svg viewBox="0 0 24 24" class="ic"><path d="M3 21h18M5 21V7l8-4 8 4v14M9 9h.01M15 9h.01M9 13h.01M15 13h.01"/></svg>
+                  Pick up at dealer
+                </span>
+                <span class="choice__desc">Collect from {{ BUSINESS.address }}.</span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="fulfillment" value="Delivery" />
+                <span class="choice__head">
+                  <svg viewBox="0 0 24 24" class="ic"><path d="M4 17h2l2-7h12l-2 7h2M6 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm12 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>
+                  Home delivery
+                </span>
+                <span class="choice__desc">We'll deliver nationwide, straight to your driveway.</span>
+              </label>
+            </div>
+
+            <div class="address-fields" id="addressFields" hidden>
+              <div class="field"><label>Address *</label><input name="street" placeholder="12 High Street" /></div>
+              <div class="form__row">
+                <div class="field"><label>Town / City *</label><input name="city" placeholder="Manchester" /></div>
+                <div class="field"><label>County <span class="muted">(optional)</span></label><input name="state" placeholder="Greater Manchester" /></div>
+              </div>
+              <div class="field field--zip"><label>Postcode *</label><input name="zip_code" autocomplete="postal-code" placeholder="M1 1AE" /></div>
+            </div>
+
+            <div class="step__nav">
+              <button type="button" class="btn btn-outline" data-prev>
+                <svg viewBox="0 0 24 24" class="ic"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Back</button>
+              <button type="button" class="btn btn-primary" data-next>Continue
+                <svg viewBox="0 0 24 24" class="ic"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            </div>
+          </div>
+
+          <!-- Step 4 — Payment & trade-in -->
+          <div class="step" data-step="3">
+            <h3 class="form__legend">Payment &amp; Trade-In</h3>
+            <div class="field">
+              <label>How will you pay?</label>
+              <select name="payment_method" id="paymentMethod">
+                <option value="Cash">Cash</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Financing">Financing</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="field hidden" id="paymentOtherWrap">
+              <label>Tell us more about your payment method</label>
+              <input name="payment_other" placeholder="Describe your preferred payment method" />
+            </div>
+            <div class="field check-field">
+              <label class="checkbox"><input type="checkbox" name="financing_interest" value="1" /> I'd like financing help with this purchase</label>
+            </div>
+            <div class="field"><label>Trade-in details (optional)</label>
+              <textarea name="trade_in" rows="2" placeholder="Year, make, model, mileage and condition of your trade-in"></textarea></div>
+            <div class="field"><label>Additional notes (optional)</label>
+              <textarea name="notes" rows="3" placeholder="Anything else we should know?"></textarea></div>
+
+            <div class="step__nav">
+              <button type="button" class="btn btn-outline" data-prev>
+                <svg viewBox="0 0 24 24" class="ic"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Back</button>
+              <button type="button" class="btn btn-primary" data-next>Review order
+                <svg viewBox="0 0 24 24" class="ic"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            </div>
+          </div>
+
+          <!-- Step 5 — Review -->
+          <div class="step" data-step="4">
+            <h3 class="form__legend">Review &amp; Place Order</h3>
+            <div class="review" id="reviewBody"><!-- filled by JS --></div>
+            <p class="form__fineprint">By placing this order you agree to be contacted to finalize the sale.
+              No payment is collected online — your card is never charged here.</p>
+            <div class="step__nav">
+              <button type="button" class="btn btn-outline" data-prev>
+                <svg viewBox="0 0 24 24" class="ic"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Back</button>
+              <button type="submit" class="btn btn-primary btn-lg" id="orderSubmit">
+                <svg viewBox="0 0 24 24" class="ic"><path d="M5 13l4 4L19 7"/></svg> Place Order</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Success state -->
+        <div class="order-success hidden" id="orderSuccess">
+          <div class="order-success__check">
+            <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" fill="none"/><path fill="none" d="M14 27l8 8 16-16"/></svg>
+          </div>
+          <h2>Order Placed!</h2>
+          <p class="order-success__num">Order <strong id="successOrderNum">UCS-1000</strong></p>
+          <p class="order-success__msg">Thanks, <span id="successName">there</span>! We've received your order for
+            <strong id="successVehicle">your vehicle</strong>. A confirmation is on its way and a specialist will
+            reach out shortly to finalize everything.</p>
+          <ol class="next-steps">
+            <li><span class="next-steps__n">1</span><div><strong>We confirm</strong><p>A specialist reviews your order and reaches out within one business day.</p></div></li>
+            <li><span class="next-steps__n">2</span><div><strong>Paperwork &amp; payment</strong><p>We finalize pricing, trade-in, financing and payment — your way.</p></div></li>
+            <li><span class="next-steps__n">3</span><div><strong>You drive</strong><p>Pick up at the dealership or have it delivered to your door.</p></div></li>
+          </ol>
+          <div class="order-success__actions">
+            <a href="/inventory" class="btn btn-outline">Keep Browsing</a>
+            <a href="/" class="btn btn-primary">Back to Home</a>
+          </div>
+        </div>
+        {% else %}
+        <div class="empty">
+          <h3>No vehicle selected</h3>
+          <p>Pick a vehicle from our inventory to start your order.</p>
+          <a href="/inventory" class="btn btn-primary">Browse Inventory</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/order.js?v={{ asset_v }}"></script>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% macro vehicle_card(v) %}
+<article class="card reveal" data-tilt data-slug="{{ v.slug }}"
+         data-name="{{ v.year }} {{ v.make }} {{ v.model }} {{ v.trim }}"
+         data-price="{{ '%.0f'|format(v.price) }}"
+         data-img="{{ v.images[0] if v.images else '/static/images/placeholder.svg' }}">
+  <a class="card__media" href="/vehicles/{{ v.slug }}" tabindex="-1" aria-hidden="true">
+    {% if v.badge %}<span class="badge badge--{{ v.badge|lower|replace(' ','-') }}">{{ v.badge }}</span>{% endif %}
+    <img class="img-fade" src="{{ v.images[0] if v.images else '/static/images/placeholder.svg' }}"
+         alt="{{ v.year }} {{ v.make }} {{ v.model }}" loading="lazy"
+         onerror="this.onerror=null;this.src='/static/images/placeholder.svg';" />
+    <button class="card__save" type="button" data-save aria-label="Save vehicle">
+      <svg viewBox="0 0 24 24" class="ic"><path d="M12 21s-7.5-4.6-10-9.3C.6 8.9 2 5.5 5.2 5.5c2 0 3.2 1.1 3.8 2.2.6-1.1 1.8-2.2 3.8-2.2 3.2 0 4.6 3.4 3.2 6.2C19.5 16.4 12 21 12 21z"/></svg>
+    </button>
+    {% if v.images %}
+    <span class="card__photos">
+      <svg viewBox="0 0 24 24" class="ic"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-7 7"/></svg>
+      {{ v.images|length }}
+    </span>
+    {% endif %}
+    <span class="card__view">View Details
+      <svg viewBox="0 0 24 24" class="ic"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </span>
+  </a>
+  <div class="card__body">
+    <div class="card__meta">{{ v.year }}&nbsp;&middot;&nbsp;{{ '{:,}'.format(v.mileage) }} mi&nbsp;&middot;&nbsp;Stock #{{ v.stock_number }}</div>
+    <a class="card__title" href="/vehicles/{{ v.slug }}">{{ v.make }} {{ v.model }}{% if v.trim %} {{ v.trim }}{% endif %}</a>
+    <div class="card__chips">
+      <span class="spec-chip">{{ v.transmission }}</span>
+      <span class="spec-chip">{{ v.fuel_type }}</span>
+      <span class="spec-chip">{{ v.drivetrain }}</span>
+    </div>
+    <div class="card__foot">
+      <div class="card__pricing">
+        <span class="card__price">£{{ '{:,.0f}'.format(v.price) }}</span>
+        <span class="card__mo">or £{{ '{:,.0f}'.format(est_monthly(v.price)) }}/mo est.</span>
+      </div>
+      <a href="/vehicles/{{ v.slug }}" class="btn btn-primary btn-sm card__cta">View Details</a>
+    </div>
+  </div>
+</article>
+{% endmacro %}

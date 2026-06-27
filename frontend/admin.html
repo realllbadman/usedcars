@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/main.css?v=19" />
+  <link rel="icon" href="/static/images/logo.svg" type="image/svg+xml" />
+</head>
+<body data-page="admin" class="admin-body">
+
+  <header class="nav nav--solid">
+    <div class="container nav__inner">
+      <a href="/" class="brand">
+        <img src="/static/images/logo.svg" alt="" class="brand__emblem" />
+        <span class="brand__word" data-biz="name">Admin</span>
+      </a>
+      <div class="nav__actions">
+        <span class="admin-tag">Dashboard</span>
+        <button class="btn btn-outline btn-sm" id="logoutBtn" style="display:none;">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page admin">
+    <div class="container">
+
+      <!-- Login -->
+      <div class="admin-login card-surface" id="loginCard">
+        <h1 class="block-title">Admin Sign In</h1>
+        <p class="muted">Enter the admin credentials configured in your <code>.env</code> file.</p>
+        <form id="loginForm" class="form">
+          <div class="field"><label>Username</label><input id="adminUser" autocomplete="username" required /></div>
+          <div class="field"><label>Password</label><input id="adminPass" type="password" autocomplete="current-password" required /></div>
+          <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+          <p class="form-error hidden" id="loginError">Invalid credentials. Please try again.</p>
+        </form>
+      </div>
+
+      <!-- Dashboard -->
+      <div id="dashboard" class="hidden">
+        <div class="admin-head">
+          <h1 class="pagehead__title" style="margin:0;">Submissions</h1>
+          <div class="admin-stats">
+            <div class="admin-stat"><span id="countOrd">0</span><label>Orders</label></div>
+            <div class="admin-stat"><span id="countInq">0</span><label>Inquiries</label></div>
+            <div class="admin-stat"><span id="countBk">0</span><label>Bookings</label></div>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab is-active" data-tab="orders">Orders</button>
+          <button class="tab" data-tab="inquiries">Inquiries</button>
+          <button class="tab" data-tab="bookings">Bookings</button>
+        </div>
+
+        <!-- Orders -->
+        <section class="tab-panel" id="panel-orders">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Date</th><th>Order #</th><th>Name</th><th>Contact</th><th>Vehicle</th><th>Type</th><th>Fulfillment</th><th>Deposit</th><th>Payment</th><th>Status</th></tr>
+              </thead>
+              <tbody id="ordBody"></tbody>
+            </table>
+          </div>
+          <p class="empty-msg hidden" id="ordEmpty">No orders yet.</p>
+        </section>
+
+        <!-- Inquiries -->
+        <section class="tab-panel hidden" id="panel-inquiries">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Date</th><th>Name</th><th>Contact</th><th>Vehicle</th><th>Payment</th><th>Offer</th><th>Status</th></tr>
+              </thead>
+              <tbody id="inqBody"></tbody>
+            </table>
+          </div>
+          <p class="empty-msg hidden" id="inqEmpty">No inquiries yet.</p>
+        </section>
+
+        <!-- Bookings -->
+        <section class="tab-panel hidden" id="panel-bookings">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Date</th><th>Name</th><th>Contact</th><th>Service</th><th>Vehicle</th><th>Preferred date</th><th>Status</th></tr>
+              </thead>
+              <tbody id="bkBody"></tbody>
+            </table>
+          </div>
+          <p class="empty-msg hidden" id="bkEmpty">No bookings yet.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let authHeader = sessionStorage.getItem('admin_auth') || '';
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function fmtDate(s) {
+      if (!s) return '—';
+      const d = new Date(s.endsWith('Z') || s.includes('+') ? s : s + 'Z');
+      return isNaN(d) ? s : d.toLocaleString();
+    }
+    function money(v) { return (v || v === 0) ? '£' + Number(v).toLocaleString() : '—'; }
+
+    async function loadData() {
+      const res = await fetch('/api/admin', { headers: { 'Authorization': authHeader } });
+      if (res.status === 401) { throw new Error('unauthorized'); }
+      if (!res.ok) { throw new Error('error ' + res.status); }
+      return res.json();
+    }
+
+    function render(data) {
+      const ord = data.orders || [];
+      const inq = data.inquiries || [];
+      const bk = data.bookings || [];
+      $('countOrd').textContent = ord.length;
+      $('countInq').textContent = inq.length;
+      $('countBk').textContent = bk.length;
+
+      $('ordBody').innerHTML = ord.map(o => `
+        <tr>
+          <td>${esc(fmtDate(o.created_at))}</td>
+          <td><strong>${esc(o.order_number)}</strong></td>
+          <td>${esc(o.first_name)} ${esc(o.last_name)}</td>
+          <td><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a><br><a href="mailto:${esc(o.email)}">${esc(o.email)}</a></td>
+          <td>${esc(o.vehicle_name) || '—'}${o.financing_interest ? '<br><span class="pill">Financing</span>' : ''}</td>
+          <td>${esc(o.purchase_type) || '—'}</td>
+          <td>${esc(o.fulfillment) || '—'}${o.fulfillment === 'Delivery' && (o.city || o.state) ? '<br><span class="muted">' + esc([o.city, o.state].filter(Boolean).join(', ')) + '</span>' : ''}</td>
+          <td>${money(o.deposit_amount)}</td>
+          <td>${esc(o.payment_method) || '—'}</td>
+          <td><span class="status status--${esc(o.status)}">${esc(o.status)}</span></td>
+        </tr>`).join('');
+      $('ordEmpty').classList.toggle('hidden', ord.length > 0);
+
+      $('inqBody').innerHTML = inq.map(i => `
+        <tr>
+          <td>${esc(fmtDate(i.created_at))}</td>
+          <td>${esc(i.first_name)} ${esc(i.last_name)}</td>
+          <td><a href="tel:${esc(i.phone)}">${esc(i.phone)}</a><br><a href="mailto:${esc(i.email)}">${esc(i.email)}</a><br><span class="muted">${esc(i.contact_pref)}</span></td>
+          <td>${esc(i.vehicle_name) || '—'}${i.financing_interest ? '<br><span class="pill">Financing</span>' : ''}</td>
+          <td>${esc(i.payment_method) || '—'}</td>
+          <td>${money(i.offer_price)}</td>
+          <td><span class="status status--${esc(i.status)}">${esc(i.status)}</span></td>
+        </tr>`).join('');
+      $('inqEmpty').classList.toggle('hidden', inq.length > 0);
+
+      $('bkBody').innerHTML = bk.map(b => `
+        <tr>
+          <td>${esc(fmtDate(b.created_at))}</td>
+          <td>${esc(b.first_name)} ${esc(b.last_name)}</td>
+          <td><a href="tel:${esc(b.phone)}">${esc(b.phone)}</a><br><a href="mailto:${esc(b.email)}">${esc(b.email)}</a></td>
+          <td>${esc(b.service) || '—'}</td>
+          <td>${esc(b.vehicle_interest) || '—'}</td>
+          <td>${esc(b.preferred_date) || '—'}</td>
+          <td><span class="status status--${esc(b.status)}">${esc(b.status)}</span></td>
+        </tr>`).join('');
+      $('bkEmpty').classList.toggle('hidden', bk.length > 0);
+    }
+
+    function showDashboard() {
+      $('loginCard').classList.add('hidden');
+      $('dashboard').classList.remove('hidden');
+      $('logoutBtn').style.display = '';
+    }
+    function showLogin() {
+      $('dashboard').classList.add('hidden');
+      $('loginCard').classList.remove('hidden');
+      $('logoutBtn').style.display = 'none';
+    }
+
+    $('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      authHeader = 'Basic ' + btoa($('adminUser').value + ':' + $('adminPass').value);
+      try {
+        const data = await loadData();
+        sessionStorage.setItem('admin_auth', authHeader);
+        $('loginError').classList.add('hidden');
+        showDashboard();
+        render(data);
+      } catch (err) {
+        $('loginError').classList.remove('hidden');
+      }
+    });
+
+    $('logoutBtn').addEventListener('click', () => {
+      sessionStorage.removeItem('admin_auth');
+      authHeader = '';
+      showLogin();
+    });
+
+    document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('is-active'));
+      t.classList.add('is-active');
+      const tab = t.dataset.tab;
+      $('panel-orders').classList.toggle('hidden', tab !== 'orders');
+      $('panel-inquiries').classList.toggle('hidden', tab !== 'inquiries');
+      $('panel-bookings').classList.toggle('hidden', tab !== 'bookings');
+    }));
+
+    // Business name in nav
+    fetch('/api/config').then(r => r.json()).then(cfg => {
+      if (cfg.business && cfg.business.name)
+        document.querySelectorAll('[data-biz="name"]').forEach(el => el.textContent = cfg.business.name + ' Admin');
+    }).catch(() => {});
+
+    // Auto-login if we already have a session token.
+    if (authHeader) {
+      loadData().then(d => { showDashboard(); render(d); }).catch(() => { showLogin(); });
+    }
+  </script>
+</body>
+</html>

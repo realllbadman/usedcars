@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" role="img" aria-label="Wheel">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#f7f8fa"/><stop offset="1" stop-color="#e7eaf0"/></linearGradient></defs>
+<rect width="800" height="460" fill="url(#bg)"/>
+<g transform="translate(400,230)">
+  <circle r="190" fill="#15181c"/>
+  <circle r="150" fill="#22262d"/>
+  <circle r="120" fill="#c9ced6"/>
+  <circle r="34" fill="#8b9099"/>
+  <circle r="14" fill="#5b626d"/>
+  <g transform="rotate(0)"><path d="M0 -26 L 22 -110 L -22 -110 Z" fill="#aab0ba"/></g><g transform="rotate(36)"><path d="M0 -26 L 22 -110 L -22 -110 Z" fill="#aab0ba"/></g><g transform="rotate(72)"><path d="M0 -26 L 22 -110 L -22 -110 Z" fill="#aab0ba"/></g><g transform="rotate(108)"><path d="M0 -26 L 22 -110 L -22 -110 Z" fill="#aab0ba"/></g><g transform="rotate(144)"><path d="M0 -26 L 22 -110 L -22 -110 Z" fill="#aab0ba"/></g><g transform="rotate(180)"><path d="M0 -26 L 22 -110 L -22 -110 Z" fill="#aab0ba"/></g><g transform="rotate(216)"><path d="M0 -26 L 22 -110 L -22 -110 Z" fill="#aab0ba"/></g><g transform="rotate(252)"><path d="M0 -26 L 22 -110 L -22 -110 Z" fill="#aab0ba"/></g><g transform="rotate(288)"><path d="M0 -26 L 22 -110 L -22 -110 Z" fill="#aab0ba"/></g><g transform="rotate(324)"><path d="M0 -26 L 22 -110 L -22 -110 Z" fill="#aab0ba"/></g>
+  <g fill="#6b7280"><circle cx="46" cy="0" r="6"/><circle cx="14" cy="43" r="6"/><circle cx="-37" cy="27" r="6"/><circle cx="-37" cy="-27" r="6"/><circle cx="14" cy="-43" r="6"/></g>
+</g>
+<text x="400" y="430" font-family="Oswald, Arial" font-size="22" fill="#8a909b" text-anchor="middle" letter-spacing="3">ALLOY WHEEL</text>
+</svg>

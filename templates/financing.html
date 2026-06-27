@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Financing — {{ BUSINESS.name }}{% endblock %}
+{% block body_page %}financing{% endblock %}
+
+{% block content %}
+<section class="pagehead">
+  <div class="container">
+    <h1 class="pagehead__title">Financing Made Simple</h1>
+    <p class="pagehead__sub">Good credit, bad credit, or no credit — we work with lenders to get you approved.
+      Estimate your payment, then apply in minutes.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container fin">
+   <div class="fin__left">
+    <!-- Calculator -->
+    <aside class="calc card-surface">
+      <h2 class="block-title">Monthly Payment Calculator</h2>
+      <div class="field">
+        <label>Vehicle price (£)</label>
+        <input type="number" id="calcPrice" value="9995" min="0" step="100" />
+      </div>
+      <div class="field">
+        <label>Down payment (£)</label>
+        <input type="number" id="calcDown" value="1000" min="0" step="100" />
+      </div>
+      <div class="field">
+        <label>APR (%)</label>
+        <input type="number" id="calcApr" value="9.9" min="0" step="0.1" />
+      </div>
+      <div class="field">
+        <label>Term (months)</label>
+        <select id="calcTerm">
+          <option value="36">36 months</option>
+          <option value="48">48 months</option>
+          <option value="60" selected>60 months</option>
+          <option value="72">72 months</option>
+        </select>
+      </div>
+      <div class="calc__result">
+        <span class="calc__label">Estimated monthly payment</span>
+        <span class="calc__value" id="calcMonthly">£0</span>
+        <div class="calc__breakdown">
+          <span>Amount financed: <strong id="calcFinanced">£0</strong></span>
+          <span>Total of payments: <strong id="calcTotal">£0</strong></span>
+          <span>Total interest: <strong id="calcInterest">£0</strong></span>
+        </div>
+      </div>
+      <p class="calc__note">Estimates only and not a financing offer. Actual rate and terms depend on credit approval.</p>
+    </aside>
+
+    <!-- Why finance with us (fills the column + adds value) -->
+    <div class="fin-perks card-surface">
+      <h3 class="block-title">Why finance with {{ BUSINESS.name }}</h3>
+      <ul class="fin-perks__list">
+        <li><svg viewBox="0 0 24 24" class="ic"><path d="M5 12l4 4L19 6"/></svg>
+          <div><strong>All credit welcome</strong><span>Good, bad, or no credit — we work with multiple lenders.</span></div></li>
+        <li><svg viewBox="0 0 24 24" class="ic"><path d="M5 12l4 4L19 6"/></svg>
+          <div><strong>No score impact to check</strong><span>Pre-approval is a soft pull — it won't affect your credit.</span></div></li>
+        <li><svg viewBox="0 0 24 24" class="ic"><path d="M5 12l4 4L19 6"/></svg>
+          <div><strong>Decision in minutes</strong><span>Apply online and a specialist follows up the same day.</span></div></li>
+        <li><svg viewBox="0 0 24 24" class="ic"><path d="M5 12l4 4L19 6"/></svg>
+          <div><strong>Trade-ins welcome</strong><span>Roll your current vehicle's value into your down payment.</span></div></li>
+      </ul>
+    </div>
+   </div>
+
+    <!-- Application -->
+    <div class="fin__form-wrap">
+      <form id="financeForm" class="form card-surface">
+        <h2 class="block-title">Pre-Approval Application</h2>
+
+        <h3 class="form__legend">Personal</h3>
+        <div class="form__row">
+          <div class="field"><label>First name *</label><input name="first_name" required /></div>
+          <div class="field"><label>Last name *</label><input name="last_name" required /></div>
+        </div>
+        <div class="form__row">
+          <div class="field"><label>Phone *</label><input name="phone" required /></div>
+          <div class="field"><label>Email *</label><input name="email" type="email" required /></div>
+        </div>
+
+        <h3 class="form__legend">Employment &amp; Income</h3>
+        <div class="form__row">
+          <div class="field">
+            <label>Employment status</label>
+            <select name="employment">
+              <option>Employed full-time</option>
+              <option>Employed part-time</option>
+              <option>Self-employed</option>
+              <option>Retired</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field"><label>Gross monthly income (£)</label>
+            <input name="income" type="number" min="0" step="100" placeholder="e.g. 3500" /></div>
+        </div>
+
+        <h3 class="form__legend">Vehicle &amp; Down Payment</h3>
+        <div class="form__row">
+          <div class="field">
+            <label>Desired vehicle</label>
+            <select name="vehicle_interest" id="finVehicle">
+              <option value="">Not sure yet / open to options</option>
+              {% for v in vehicles %}
+              <option value="{{ v.year }} {{ v.make }} {{ v.model }} {{ v.trim }} — £{{ '{:,.0f}'.format(v.price) }}">
+                {{ v.year }} {{ v.make }} {{ v.model }} {{ v.trim }} — £{{ '{:,.0f}'.format(v.price) }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field"><label>Down payment (£)</label>
+            <input name="down_payment" type="number" min="0" step="100" placeholder="e.g. 1000" /></div>
+        </div>
+        <div class="field"><label>Anything else?</label>
+          <textarea name="details" rows="3" placeholder="Trade-in, co-signer, timeframe, etc."></textarea></div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block" id="financeSubmit">Submit Application</button>
+        <p class="form__fineprint">Submitting this form does not affect your credit score. A team member will follow up to complete your pre-approval.</p>
+      </form>
+
+      <div class="success-state hidden" id="financeSuccess">
+        <div class="success-state__icon"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg></div>
+        <h2>Application Submitted!</h2>
+        <p>Thanks! We've received your pre-approval request and will reach out shortly with your options.</p>
+        <a href="/inventory" class="btn btn-primary">Browse Inventory</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

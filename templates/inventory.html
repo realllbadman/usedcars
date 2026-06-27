@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% from "_card.html" import vehicle_card %}
+{% block title %}Shop Used Cars — {{ BUSINESS.name }}{% endblock %}
+{% block body_page %}inventory{% endblock %}
+
+{% block content %}
+<!-- ── Shop hero with search ── -->
+<section class="shop-hero">
+  <div class="container">
+    <span class="shop-hero__eyebrow">Shop {{ BUSINESS.name }}</span>
+    <h1 class="shop-hero__title">Find your next car</h1>
+    <p class="shop-hero__sub">{{ count }} vehicle{{ '' if count == 1 else 's' }} available · HPI clear · all under £15,000 · order online</p>
+    <div class="shop-search">
+      <svg viewBox="0 0 24 24" class="ic"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="text" name="q" form="filterForm" value="{{ f.q or '' }}"
+             class="shop-search__input" placeholder="Search make, model, or keyword…"
+             aria-label="Search inventory" onchange="this.form.submit()" />
+      <button type="submit" form="filterForm" class="btn btn-primary">Search</button>
+    </div>
+  </div>
+</section>
+
+<!-- ── Body-style quick picks ── -->
+<section class="bodybar-wrap">
+  <div class="container">
+    <div class="bodybar">
+      {% for b in BODY_TYPES %}
+      <button type="button" class="bodychip {{ 'is-active' if b in f.body }}"
+              data-bodytoggle="{{ b }}" {{ 'disabled' if body_facets[b] == 0 and b not in f.body }}>
+        <img src="/static/images/car-{{ b|lower }}-gray.svg" alt="" loading="lazy" />
+        <span class="bodychip__name">{{ b }}s</span>
+        <span class="bodychip__count">{{ body_facets[b] }}</span>
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section shop">
+  <div class="container inv">
+    <!-- ── Faceted filter rail ── -->
+    <aside class="facets">
+      <form method="get" action="/inventory" class="facets__form" id="filterForm">
+        <div class="facets__head">
+          <h3>Filters</h3>
+          <a href="/inventory" class="facets__clear">Clear all</a>
+        </div>
+
+        <details class="facet" open>
+          <summary class="facet__sum">Make</summary>
+          <div class="facet__opts">
+            {% for m in MAKES %}
+            <label class="facet__opt {{ 'is-off' if make_facets[m] == 0 and m not in f.make }}">
+              <input type="checkbox" name="make" value="{{ m }}"
+                     {{ 'checked' if m in f.make }}
+                     {{ 'disabled' if make_facets[m] == 0 and m not in f.make }}
+                     onchange="this.form.submit()" />
+              <span class="facet__name">{{ m }}</span>
+              <span class="facet__count">{{ make_facets[m] }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </details>
+
+        <details class="facet" open>
+          <summary class="facet__sum">Body type</summary>
+          <div class="facet__opts">
+            {% for b in BODY_TYPES %}
+            <label class="facet__opt {{ 'is-off' if body_facets[b] == 0 and b not in f.body }}">
+              <input type="checkbox" name="body" value="{{ b }}"
+                     {{ 'checked' if b in f.body }}
+                     {{ 'disabled' if body_facets[b] == 0 and b not in f.body }}
+                     onchange="this.form.submit()" />
+              <span class="facet__name">{{ b }}</span>
+              <span class="facet__count">{{ body_facets[b] }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </details>
+
+        <details class="facet" open>
+          <summary class="facet__sum">Price</summary>
+          <div class="facet__price">
+            <input type="number" name="min_price" min="0" step="500" placeholder="£ Min"
+                   value="{{ f.min_price|int if f.min_price is not none else '' }}" onchange="this.form.submit()" />
+            <span class="facet__dash">–</span>
+            <input type="number" name="max_price" min="0" step="500" placeholder="£ Max"
+                   value="{{ f.max_price|int if f.max_price is not none else '' }}" onchange="this.form.submit()" />
+          </div>
+        </details>
+
+        <details class="facet" open>
+          <summary class="facet__sum">Year &amp; mileage</summary>
+          <div class="facet__opts">
+            <label class="facet__field">Year
+              <select name="year" onchange="this.form.submit()">
+                <option value="">Any year</option>
+                {% for y in [2016, 2015] %}
+                <option value="{{ y }}" {{ 'selected' if f.year == y }}>{{ y }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label class="facet__field">Max mileage
+              <input type="number" name="max_mileage" min="0" step="5000" placeholder="e.g. 80,000"
+                     value="{{ f.max_mileage if f.max_mileage is not none else '' }}" onchange="this.form.submit()" />
+            </label>
+          </div>
+        </details>
+
+        <noscript><button type="submit" class="btn btn-primary btn-block">Apply filters</button></noscript>
+      </form>
+    </aside>
+
+    <!-- ── Results ── -->
+    <div class="inv__results">
+      <div class="results__bar">
+        <span class="results__count"><strong>{{ count }}</strong> result{{ '' if count == 1 else 's' }}</span>
+        <div class="inv__sort">
+          <label for="quickSort">Sort</label>
+          <select id="quickSort" form="filterForm" name="sort" onchange="this.form.submit()">
+            <option value=""           {{ 'selected' if not f.sort }}>Recommended</option>
+            <option value="price_asc"  {{ 'selected' if f.sort == 'price_asc' }}>Price: Low to High</option>
+            <option value="price_desc" {{ 'selected' if f.sort == 'price_desc' }}>Price: High to Low</option>
+            <option value="mileage"    {{ 'selected' if f.sort == 'mileage' }}>Lowest Mileage</option>
+            <option value="year"       {{ 'selected' if f.sort == 'year' }}>Newest Year</option>
+          </select>
+        </div>
+      </div>
+
+      {% set has_filters = f.make or f.body or f.q or f.year or f.min_price is not none or f.max_price is not none or f.max_mileage is not none %}
+      {% if has_filters %}
+      <div class="applied" id="appliedChips">
+        {% for m in f.make %}<button type="button" class="fchip" data-field="make" data-value="{{ m }}">{{ m }} <span>&times;</span></button>{% endfor %}
+        {% for b in f.body %}<button type="button" class="fchip" data-field="body" data-value="{{ b }}">{{ b }} <span>&times;</span></button>{% endfor %}
+        {% if f.q %}<button type="button" class="fchip" data-field="q">“{{ f.q }}” <span>&times;</span></button>{% endif %}
+        {% if f.year %}<button type="button" class="fchip" data-field="year">{{ f.year }} <span>&times;</span></button>{% endif %}
+        {% if f.min_price is not none %}<button type="button" class="fchip" data-field="min_price">Min £{{ f.min_price|int }} <span>&times;</span></button>{% endif %}
+        {% if f.max_price is not none %}<button type="button" class="fchip" data-field="max_price">Max £{{ f.max_price|int }} <span>&times;</span></button>{% endif %}
+        {% if f.max_mileage is not none %}<button type="button" class="fchip" data-field="max_mileage">Under {{ '{:,}'.format(f.max_mileage) }} mi <span>&times;</span></button>{% endif %}
+        <a href="/inventory" class="applied__clear">Clear all</a>
+      </div>
+      {% endif %}
+
+      {% if vehicles %}
+      <div class="grid grid--cards">
+        {% for v in vehicles %}{{ vehicle_card(v) }}{% endfor %}
+      </div>
+      {% else %}
+      <div class="empty">
+        <h3>No vehicles match your filters</h3>
+        <p>Try widening your price range or clearing a filter.</p>
+        <a href="/inventory" class="btn btn-primary">Clear filters</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

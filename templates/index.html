@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% from "_card.html" import vehicle_card %}
+{% block title %}{{ BUSINESS.name }} — Quality Used Cars, Honest Prices{% endblock %}
+{% block body_page %}home{% endblock %}
+
+{% set testimonials = [
+  {"name": "Marcus T.", "car": "2017 Volkswagen Golf GT", "quote": "Placed my order online on a Sunday night and had the car on my drive that Friday. Zero pressure, totally transparent pricing."},
+  {"name": "Priya R.", "car": "2016 Audi A1 S line", "quote": "I had next to no credit history and still got approved for finance in minutes. The team walked me through every number — best car-buying experience I've had."},
+  {"name": "Dev & Ana L.", "car": "2016 Kia Sportage", "quote": "Reserved with a small deposit while we decided, then finalised in person. HPI clear, exactly as described. We'll be back."},
+  {"name": "Sam K.", "car": "2016 Volvo V40 R-Design", "quote": "Part-exchanged my old hatchback and the valuation was fair and instant. The whole order took ten minutes from my phone."},
+  {"name": "Renée B.", "car": "2017 Mazda MX-5", "quote": "Delivery to the other end of the country was seamless and the car arrived spotless. Communication the whole way was fantastic."}
+] %}
+
+{% block content %}
+<!-- ── Hero ── -->
+<section class="hero">
+  <img class="hero__bg" alt="" loading="eager" fetchpriority="high"
+       src="https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1920&q=80"
+       onerror="this.onerror=null;this.style.display='none';this.closest('.hero').classList.add('hero--noimg');" />
+  <canvas class="hero__particles" id="heroParticles" aria-hidden="true"></canvas>
+  <div class="hero__overlay"></div>
+  <div class="hero__spot" id="heroSpot" aria-hidden="true"></div>
+  <div class="container hero__grid">
+    <div class="hero__content">
+      <span class="hero__eyebrow">Used Cars · Order Online · UK-Wide Delivery</span>
+      <h1 class="hero__title">Drive more.<br /><span class="hero__title-alt">Pay less.</span></h1>
+      <p class="hero__sub">Hand-picked Audi, Volkswagen, Volvo, Mazda, Kia and more —
+        all HPI clear, all under £15,000. Find it, order it online, and we'll bring it to you.</p>
+
+      <form class="hero-search" action="/inventory" method="get" role="search">
+        <svg viewBox="0 0 24 24" class="ic hero-search__ic" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" name="q" class="hero-search__input"
+               placeholder="Search by make, model, or keyword…" aria-label="Search inventory" />
+        <button type="submit" class="btn btn-primary hero-search__btn">Search</button>
+      </form>
+
+      <div class="hero__cta">
+        <a href="/inventory" class="btn btn-primary btn-lg btn-shine">Find Your Car</a>
+        <a href="/financing" class="btn btn-ghost btn-lg">Get Pre-Approved</a>
+      </div>
+      <div class="hero__stats">
+        <div class="stat"><span class="stat__num" data-count="{{ total }}">{{ total }}</span><span class="stat__label">Vehicles</span></div>
+        <div class="stat"><span class="stat__num" data-count="{{ MAKES|length }}">{{ MAKES|length }}</span><span class="stat__label">Makes</span></div>
+        <div class="stat"><span class="stat__num">{{ years }}</span><span class="stat__label">Model Years</span></div>
+        <div class="stat"><span class="stat__num">Yes</span><span class="stat__label">Financing</span></div>
+      </div>
+    </div>
+    <div class="hero__cards">
+      {% for v in featured[:3] %}
+      <a href="/vehicles/{{ v.slug }}" class="hero-card reveal">
+        <img class="img-fade" src="{{ v.images[0] }}" alt="{{ v.make }} {{ v.model }}"
+             onerror="this.onerror=null;this.src='/static/images/placeholder.svg';" />
+        <div class="hero-card__info">
+          <span class="hero-card__name">{{ v.year }} {{ v.make }} {{ v.model }}</span>
+          <span class="hero-card__price">£{{ '{:,.0f}'.format(v.price) }}</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── Quick-action tiles ── -->
+<section class="quick-tiles">
+  <div class="container quick-tiles__grid">
+    <a class="qtile" data-tilt href="/inventory">
+      <span class="qtile__ic"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg></span>
+      <span class="qtile__t">Browse Inventory</span>
+      <span class="qtile__s">{{ total }} cars in stock</span>
+    </a>
+    <a class="qtile" data-tilt href="/inventory">
+      <span class="qtile__ic"><svg viewBox="0 0 24 24"><path d="M4 4h2l2 12h10l2-8H7M9 20a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm9 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg></span>
+      <span class="qtile__t">Buy Online</span>
+      <span class="qtile__s">Place an order in minutes</span>
+    </a>
+    <a class="qtile" data-tilt href="/financing">
+      <span class="qtile__ic"><svg viewBox="0 0 24 24"><path d="M3 7h18v10H3zM3 11h18M7 15h4"/></svg></span>
+      <span class="qtile__t">Get Pre-Approved</span>
+      <span class="qtile__s">Financing for all credit</span>
+    </a>
+    <a class="qtile" data-tilt href="/contact">
+      <span class="qtile__ic"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v4h-4"/></svg></span>
+      <span class="qtile__t">Value Your Trade</span>
+      <span class="qtile__s">Fast, fair offer</span>
+    </a>
+  </div>
+</section>
+
+<!-- ── Brand marquee ── -->
+<section class="brands">
+  <div class="marquee">
+    <div class="marquee__track">
+      {% for m in MAKES %}
+      <a href="/inventory?make={{ m }}" class="brand-pill">
+        <span class="brand-pill__name">{{ m }}</span>
+        <span class="brand-pill__count">{{ make_counts.get(m, 0) }} in stock</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── Promo / transparent-pricing dashboard ── -->
+<section class="promo">
+  <div class="container promo__grid">
+    <div class="promo__lead">
+      <span class="promo__eyebrow">No-haggle pricing</span>
+      <h2 class="promo__title">The price you see is the price you pay.</h2>
+      <p class="promo__sub">No haggling. No hidden fees. Browse the lot, order online in minutes, and
+        we'll bring it to your door — or have it ready for pickup.</p>
+      <div class="promo__cta">
+        <a href="/inventory" class="btn btn-primary btn-lg btn-shine">Find Your Car</a>
+        <a href="/financing" class="btn btn-ghost btn-lg">Get Pre-Approved</a>
+      </div>
+    </div>
+    <div class="promo__stats">
+      <div class="pstat"><span class="pstat__num" data-count="{{ total }}">{{ total }}</span><span class="pstat__label">Cars in stock</span></div>
+      <div class="pstat"><span class="pstat__num">{{ MAKES|length }}</span><span class="pstat__label">Top brands</span></div>
+      <div class="pstat"><span class="pstat__num">Free</span><span class="pstat__label">Nationwide delivery</span></div>
+      <div class="pstat"><span class="pstat__num">7-Day</span><span class="pstat__label">Money-back promise</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Featured grid ── -->
+<section class="section">
+  <div class="container">
+    <div class="section__head">
+      <div>
+        <span class="section__eyebrow">Hot This Week</span>
+        <h2 class="section__title">Featured Vehicles</h2>
+      </div>
+      <a href="/inventory" class="link-arrow">View all inventory
+        <svg viewBox="0 0 24 24" class="ic"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+    <div class="grid grid--cards">
+      {% for v in featured %}{{ vehicle_card(v) }}{% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── Shop by body type ── -->
+<section class="section section--alt">
+  <div class="container">
+    <div class="section__head">
+      <div>
+        <span class="section__eyebrow">Find Your Fit</span>
+        <h2 class="section__title">Shop by Body Type</h2>
+      </div>
+      <a href="/inventory" class="link-arrow">All inventory
+        <svg viewBox="0 0 24 24" class="ic"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+    <div class="bodytypes">
+      {% for b, c in body_counts.items() %}
+      <a href="/inventory?body={{ b }}" class="btype reveal" data-tilt>
+        <div class="btype__art btype__art--photo">
+          <img class="img-fade" src="{{ body_photo[b] }}" alt="{{ b }}" loading="lazy"
+               onerror="this.onerror=null;this.src='/static/images/car-{{ b|lower }}-blue.svg';" />
+        </div>
+        <div class="btype__meta">
+          <span class="btype__name">{{ b }}s</span>
+          <span class="btype__count">{{ c }} available</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── Why buy from us ── -->
+<section class="section">
+  <div class="container">
+    <div class="section__head section__head--center">
+      <div>
+        <span class="section__eyebrow">The {{ BUSINESS.name }} Difference</span>
+        <h2 class="section__title">Why Buy From Us</h2>
+      </div>
+    </div>
+    <div class="grid grid--why">
+      <div class="why reveal">
+        <div class="why__icon"><svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <h3>HPI Clear, Always</h3>
+        <p>Every vehicle is title-verified and multi-point inspected before it hits our lot.</p>
+      </div>
+      <div class="why reveal">
+        <div class="why__icon"><svg viewBox="0 0 24 24"><path d="M3 7h18v10H3z"/><path d="M3 11h18M7 15h4"/></svg></div>
+        <h3>Order Online in Minutes</h3>
+        <p>Reserve with a deposit or buy outright from your couch. Pick up or get it delivered.</p>
+      </div>
+      <div class="why reveal">
+        <div class="why__icon"><svg viewBox="0 0 24 24"><path d="M4 17h2l2-7h12l-2 7h2M6 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm12 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></div>
+        <h3>Nationwide Delivery</h3>
+        <p>Can't make it in? We'll deliver your car straight to your driveway, anywhere in the country.</p>
+      </div>
+      <div class="why reveal">
+        <div class="why__icon"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9M21 3l-9 9-3-3"/></svg></div>
+        <h3>Trade-Ins Welcome</h3>
+        <p>Roll your current vehicle into your next one. Fast, fair appraisals — no obligation.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Testimonials carousel ── -->
+<section class="section section--alt">
+  <div class="container">
+    <div class="section__head section__head--center">
+      <div>
+        <span class="section__eyebrow">5-Star Reviews</span>
+        <h2 class="section__title">What Our Customers Say</h2>
+      </div>
+    </div>
+    <div class="tcarousel" id="tCarousel">
+      <button class="tcarousel__arrow" data-tdir="-1" type="button" aria-label="Previous review">
+        <svg viewBox="0 0 24 24" class="ic"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <div class="tcarousel__viewport">
+        <div class="tcarousel__track" id="tTrack">
+          {% for t in testimonials %}
+          <figure class="tcard {{ 'is-active' if loop.first }}">
+            <div class="tcard__stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <blockquote class="tcard__quote">“{{ t.quote }}”</blockquote>
+            <figcaption class="tcard__who">
+              <strong>{{ t.name }}</strong><span>{{ t.car }}</span>
+            </figcaption>
+          </figure>
+          {% endfor %}
+        </div>
+      </div>
+      <button class="tcarousel__arrow" data-tdir="1" type="button" aria-label="Next review">
+        <svg viewBox="0 0 24 24" class="ic"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+      <div class="tcarousel__dots" id="tDots"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Financing CTA band ── -->
+<section class="cta-band">
+  <div class="container cta-band__inner">
+    <div>
+      <h2 class="cta-band__title">Ready to Get Behind the Wheel?</h2>
+      <p class="cta-band__sub">Find your car, place your order online, and drive this week. Financing won't affect your credit to check.</p>
+    </div>
+    <div class="cta-band__actions">
+      <a href="/inventory" class="btn btn-primary btn-lg btn-shine">Browse &amp; Order</a>
+      <a href="/financing" class="btn btn-ghost btn-lg">Get Pre-Approved</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

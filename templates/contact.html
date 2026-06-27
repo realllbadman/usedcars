@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Contact — {{ BUSINESS.name }}{% endblock %}
+{% block body_page %}contact{% endblock %}
+
+{% block content %}
+<section class="pagehead">
+  <div class="container">
+    <h1 class="pagehead__title">Get In Touch</h1>
+    <p class="pagehead__sub">Questions about a vehicle, financing, or a trade-in? Send us a note or book a test drive —
+      we'll get back to you fast.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container contact">
+    <!-- Info column -->
+    <aside class="contact__info">
+      <div class="contact__block">
+        <h3>Visit the Lot</h3>
+        <p>{{ BUSINESS.address }}</p>
+      </div>
+      <div class="contact__block">
+        <h3>WhatsApp</h3>
+        <p><a href="https://wa.me/{{ BUSINESS.whatsapp }}" target="_blank" rel="noopener">Message us on WhatsApp — {{ BUSINESS.phone }}</a></p>
+      </div>
+      {% if BUSINESS.telegram %}
+      <div class="contact__block">
+        <h3>Telegram</h3>
+        <p><a href="https://t.me/+{{ BUSINESS.telegram }}" target="_blank" rel="noopener">Message us on Telegram — {{ BUSINESS.telegram_display }}</a></p>
+      </div>
+      {% endif %}
+      <div class="contact__block">
+        <h3>Email</h3>
+        <p><a href="mailto:{{ BUSINESS.email }}">{{ BUSINESS.email }}</a></p>
+      </div>
+      <div class="contact__block">
+        <h3>Hours</h3>
+        <p>Mon–Fri: 9:00 AM – 7:00 PM<br />
+           Sat: 9:00 AM – 5:00 PM<br />
+           Sun: Closed</p>
+      </div>
+      <div class="contact__block">
+        <h3>Why Visit Us</h3>
+        <p>HPI clear, transparent pricing, financing for every credit situation, and nationwide delivery.</p>
+      </div>
+    </aside>
+
+    <!-- Form column -->
+    <div class="contact__form-wrap">
+      <form id="contactForm" class="form card-surface">
+        <h2 class="block-title">Send a Message / Book a Test Drive</h2>
+        <input type="hidden" name="service" value="General Inquiry" />
+        <div class="form__row">
+          <div class="field"><label>First name *</label><input name="first_name" required /></div>
+          <div class="field"><label>Last name *</label><input name="last_name" required /></div>
+        </div>
+        <div class="form__row">
+          <div class="field"><label>Phone *</label><input name="phone" required /></div>
+          <div class="field"><label>Email *</label><input name="email" type="email" required /></div>
+        </div>
+        <div class="form__row">
+          <div class="field">
+            <label>I'm interested in</label>
+            <select name="service" id="contactService">
+              <option value="General Inquiry">General question</option>
+              <option value="Test Drive">Booking a test drive</option>
+              <option value="Financing">Financing</option>
+              <option value="Trade-In">A trade-in appraisal</option>
+            </select>
+          </div>
+          <div class="field"><label>Preferred date (optional)</label>
+            <input name="preferred_date" type="date" /></div>
+        </div>
+        <div class="field"><label>Vehicle of interest (optional)</label>
+          <input name="vehicle_interest" placeholder="e.g. 2016 Toyota Camry" /></div>
+        <div class="field"><label>Message</label>
+          <textarea name="details" rows="4" placeholder="How can we help?"></textarea></div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block" id="contactSubmit">Send Message</button>
+      </form>
+
+      <div class="success-state hidden" id="contactSuccess">
+        <div class="success-state__icon"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg></div>
+        <h2>Message Sent!</h2>
+        <p>Thanks for reaching out. We'll get back to you as soon as possible.</p>
+        <a href="/inventory" class="btn btn-primary">Browse Inventory</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

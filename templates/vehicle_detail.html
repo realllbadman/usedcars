@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% from "_card.html" import vehicle_card %}
+{% block title %}{{ v.year }} {{ v.make }} {{ v.model }} {{ v.trim }} — {{ BUSINESS.name }}{% endblock %}
+{% block body_page %}detail{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <nav class="crumbs">
+      <a href="/">Home</a><span>/</span>
+      <a href="/inventory">Inventory</a><span>/</span>
+      <a href="/inventory?make={{ v.make }}">{{ v.make }}</a><span>/</span>
+      <span class="crumbs__current">{{ v.model }} {{ v.trim }}</span>
+    </nav>
+
+    <div class="detail">
+      <!-- Gallery -->
+      <div class="gallery">
+        <div class="gallery__main">
+          {% if v.badge %}<span class="badge badge--{{ v.badge|lower|replace(' ','-') }}">{{ v.badge }}</span>{% endif %}
+          <img id="galleryMain" src="{{ v.images[0] if v.images else '/static/images/placeholder.svg' }}"
+               alt="{{ v.year }} {{ v.make }} {{ v.model }}"
+               onerror="this.onerror=null;this.src='/static/images/placeholder.svg';" />
+        </div>
+        <div class="gallery__thumbs">
+          {% for img in v.images %}
+          <button class="gallery__thumb {{ 'is-active' if loop.first }}" data-img="{{ img }}" type="button">
+            <img src="{{ img }}" alt="View {{ loop.index }}"
+                 onerror="this.onerror=null;this.src='/static/images/placeholder.svg';" />
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Summary / actions -->
+      <div class="detail__info">
+        <h1 class="detail__title">{{ v.year }} {{ v.make }} {{ v.model }}{% if v.trim %} {{ v.trim }}{% endif %}</h1>
+        <div class="detail__meta">
+          <span class="spec-chip">{{ v.body_type }}</span>
+          <span class="spec-chip">{{ '{:,}'.format(v.mileage) }} mi</span>
+          <span class="spec-chip">{{ v.condition }}</span>
+          <span class="spec-chip">Stock #{{ v.stock_number }}</span>
+        </div>
+
+        <div class="detail__price-row">
+          <span class="detail__price">£{{ '{:,.0f}'.format(v.price) }}</span>
+          <span class="detail__fin">As low as <strong>£{{ '{:,.0f}'.format(monthly) }}/mo</strong> —
+            <a href="/financing">get pre-approved</a></span>
+        </div>
+
+        <div class="detail__actions">
+          <a href="/order?slug={{ v.slug }}" class="btn btn-primary btn-lg btn-shine">Buy / Place Order</a>
+          <button class="btn btn-outline btn-lg" data-request-info
+                  data-vehicle="{{ v.year }} {{ v.make }} {{ v.model }} {{ v.trim }}">Request Info</button>
+        </div>
+        <div class="detail__actions">
+          <button class="btn btn-ghost" data-book-testdrive
+                  data-vehicle="{{ v.year }} {{ v.make }} {{ v.model }} {{ v.trim }}">Book Test Drive</button>
+          <button class="btn btn-ghost" data-save data-slug="{{ v.slug }}"
+                  data-name="{{ v.year }} {{ v.make }} {{ v.model }} {{ v.trim }}"
+                  data-price="{{ '%.0f'|format(v.price) }}"
+                  data-img="{{ v.images[0] if v.images else '/static/images/placeholder.svg' }}">
+            <svg viewBox="0 0 24 24" class="ic"><path d="M12 21s-7.5-4.6-10-9.3C.6 8.9 2 5.5 5.2 5.5c2 0 3.2 1.1 3.8 2.2.6-1.1 1.8-2.2 3.8-2.2 3.2 0 4.6 3.4 3.2 6.2C19.5 16.4 12 21 12 21z"/></svg>
+            <span data-save-label>Save</span>
+          </button>
+        </div>
+
+        <ul class="detail__highlights">
+          <li><span>Engine</span><strong>{{ v.engine }}</strong></li>
+          <li><span>Transmission</span><strong>{{ v.transmission }}</strong></li>
+          <li><span>Drivetrain</span><strong>{{ v.drivetrain }}</strong></li>
+          <li><span>Fuel</span><strong>{{ v.fuel_type }}</strong></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Spec table + description + features -->
+    <div class="detail__lower">
+      <div class="detail__col">
+        <h2 class="block-title">Vehicle Specifications</h2>
+        <table class="spec-table">
+          <tbody>
+            <tr><th>Mileage</th><td>{{ '{:,}'.format(v.mileage) }} mi</td><th>Body type</th><td>{{ v.body_type }}</td></tr>
+            <tr><th>Transmission</th><td>{{ v.transmission }}</td><th>Drivetrain</th><td>{{ v.drivetrain }}</td></tr>
+            <tr><th>Fuel type</th><td>{{ v.fuel_type }}</td><th>Engine</th><td>{{ v.engine }}</td></tr>
+            <tr><th>Exterior</th><td>{{ v.exterior_color }}</td><th>Interior</th><td>{{ v.interior_color }}</td></tr>
+            <tr><th>Doors</th><td>{{ v.doors }}</td><th>Condition</th><td>{{ v.condition }}</td></tr>
+            <tr><th>VIN</th><td>{{ v.vin }}</td><th>Stock #</th><td>{{ v.stock_number }}</td></tr>
+          </tbody>
+        </table>
+
+        <h2 class="block-title">Description</h2>
+        <p class="detail__desc">{{ v.description }}</p>
+      </div>
+
+      <div class="detail__col">
+        <h2 class="block-title">Features &amp; Options</h2>
+        <ul class="feature-list">
+          {% for feat in v.features %}
+          <li><svg viewBox="0 0 24 24" class="ic"><path d="M5 12l4 4L19 6"/></svg>{{ feat }}</li>
+          {% endfor %}
+        </ul>
+
+        <div class="finance-box">
+          <h3>Estimated Financing</h3>
+          <p class="finance-box__est">£{{ '{:,.0f}'.format(monthly) }}<span>/mo</span></p>
+          <p class="finance-box__note">Estimate based on 60 months at 9.9% APR, £0 down. Your terms may vary.</p>
+          <a href="/financing" class="btn btn-primary btn-block">Apply for Financing</a>
+        </div>
+      </div>
+    </div>
+
+    {% if related %}
+    <div class="section__head" style="margin-top:48px;">
+      <h2 class="section__title">You May Also Like</h2>
+      <a href="/inventory" class="link-arrow">View all
+        <svg viewBox="0 0 24 24" class="ic"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <div class="grid grid--cards">
+      {% for r in related %}{{ vehicle_card(r) }}{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

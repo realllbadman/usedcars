@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Logo">
+<rect x="4" y="4" width="56" height="56" rx="14" fill="#14212e"/>
+<rect x="4" y="4" width="56" height="56" rx="14" fill="none" stroke="#1763e6" stroke-width="3"/>
+<g transform="translate(32,33)" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M-18 6 L -13 -6 Q -11 -10 -6 -10 L 8 -10 Q 13 -10 16 -4 L 19 6 L 19 12 L -18 12 Z"/>
+</g>
+<circle cx="22" cy="45" r="5.4" fill="#1763e6"/>
+<circle cx="42" cy="45" r="5.4" fill="#1763e6"/>
+</svg>

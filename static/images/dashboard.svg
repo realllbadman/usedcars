@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" role="img" aria-label="Dashboard">
+<rect width="800" height="460" fill="#1c1f25"/>
+<rect y="250" width="800" height="210" fill="#15181d"/>
+<!-- dash top -->
+<path d="M0 250 Q 400 200 800 250 L 800 300 L 0 300 Z" fill="#262b32"/>
+<!-- steering wheel -->
+<g transform="translate(220,300)">
+  <circle r="92" fill="none" stroke="#2c3138" stroke-width="26"/>
+  <circle r="34" fill="#22262d"/>
+  <rect x="-78" y="-10" width="156" height="20" rx="10" fill="#2c3138"/>
+  <rect x="-10" y="-78" width="20" height="78" rx="10" fill="#2c3138"/>
+  <circle r="10" fill="#c8102e"/>
+</g>
+<!-- gauges -->
+<g transform="translate(220,300)" fill="none" stroke="#3a414b" stroke-width="4">
+  <circle r="60" stroke="#11151b" stroke-width="2"/>
+</g>
+<!-- infotainment -->
+<rect x="440" y="236" width="220" height="128" rx="12" fill="#0e1216" stroke="#2c3138" stroke-width="3"/>
+<rect x="460" y="256" width="180" height="64" rx="6" fill="#16324d"/>
+<circle cx="500" cy="338" r="9" fill="#c8102e"/>
+<circle cx="540" cy="338" r="9" fill="#3a414b"/>
+<circle cx="580" cy="338" r="9" fill="#3a414b"/>
+<text x="400" y="438" font-family="Oswald, Arial" font-size="22" fill="#5b626d" text-anchor="middle" letter-spacing="3">DASHBOARD</text>
+</svg>

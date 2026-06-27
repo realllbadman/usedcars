@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ BUSINESS.name }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_desc %}Quality used cars from Audi, Volkswagen, Volvo, Mazda, Kia, Hyundai and more — all HPI clear and under £15,000. Finance available, part-exchange welcome, UK-wide delivery.{% endblock %}" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/static/css/main.css?v={{ asset_v }}" />
+  <link rel="icon" href="/static/images/logo.svg" type="image/svg+xml" />
+  {% block head_extra %}{% endblock %}
+</head>
+<body data-page="{% block body_page %}{% endblock %}">
+
+  <!-- ── Page preloader (one-time per session) ── -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader__inner">
+      <img src="/static/images/logo.svg" alt="" class="preloader__logo" />
+      <span class="preloader__word">{{ BUSINESS.name }}</span>
+      <div class="preloader__bar"><span></span></div>
+    </div>
+  </div>
+
+  <!-- ── Scroll progress bar ── -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- ── Announcement bar ── -->
+  <div class="announce">
+    <div class="container announce__inner">
+      <span class="announce__msg">FREE NATIONWIDE DELIVERY ON EVERY ORDER</span>
+      <div class="announce__contact">
+        <a href="https://wa.me/{{ BUSINESS.whatsapp }}" target="_blank" rel="noopener" class="announce__link">
+          <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15l-1.4 5 5.1-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1-.4-.1-.9-.3-1.6-.6-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-2 .9-2.2.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .5l-.4.5c-.2.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.2.1.4.1.6-.1l.7-.9c.2-.2.4-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.3.1.7-.1 1.4z"/></svg>
+          WhatsApp {{ BUSINESS.phone }}
+        </a>
+        {% if BUSINESS.telegram %}
+        <a href="https://t.me/+{{ BUSINESS.telegram }}" target="_blank" rel="noopener" class="announce__link">
+          <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+          Telegram
+        </a>
+        {% endif %}
+        <a href="mailto:{{ BUSINESS.email }}" class="announce__link">
+          <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 4 8 5 8-5"/></svg>
+          {{ BUSINESS.email }}
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Main navigation ── -->
+  <header class="nav" id="siteNav">
+    <div class="container nav__inner">
+      <a href="/" class="brand">
+        <img src="/static/images/logo.svg" alt="" class="brand__emblem" />
+        <span class="brand__word">{{ BUSINESS.name }}</span>
+      </a>
+
+      <nav class="mega" aria-label="Primary">
+        <ul class="mega__list">
+          <li class="mega__item has-panel">
+            <button class="mega__top" aria-haspopup="true">Shop by Make</button>
+            <div class="mega__panel">
+              {% for m in MAKES %}
+              <a href="/inventory?make={{ m }}" class="mega__link">{{ m }}</a>
+              {% endfor %}
+            </div>
+          </li>
+          <li class="mega__item has-panel">
+            <button class="mega__top" aria-haspopup="true">Body Type</button>
+            <div class="mega__panel">
+              {% for b in ["Hatchback","SUV","Sedan","Coupe","Van"] %}
+              <a href="/inventory?body={{ b }}" class="mega__link">{{ b }}</a>
+              {% endfor %}
+            </div>
+          </li>
+          <li class="mega__item"><a href="/inventory" class="mega__top">Inventory</a></li>
+          <li class="mega__item"><a href="/financing" class="mega__top">Financing</a></li>
+          <li class="mega__item"><a href="/about" class="mega__top">About</a></li>
+          <li class="mega__item"><a href="/contact" class="mega__top">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav__actions">
+        <a href="/financing" class="btn btn-outline btn-sm hide-sm">Financing</a>
+        <a href="/financing" class="btn btn-primary btn-sm hide-sm">Get Pre-Approved</a>
+        <button class="saved-btn" id="savedBtn" aria-label="Saved vehicles">
+          <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.3C.6 8.9 2 5.5 5.2 5.5c2 0 3.2 1.1 3.8 2.2.6-1.1 1.8-2.2 3.8-2.2 3.2 0 4.6 3.4 3.2 6.2C19.5 16.4 12 21 12 21z"/></svg>
+          <span class="saved-btn__count" id="savedCount">0</span>
+        </button>
+        <button class="nav__burger" id="navBurger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile menu -->
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="/inventory">Inventory</a>
+      {% for m in MAKES %}<a href="/inventory?make={{ m }}">{{ m }}</a>{% endfor %}
+      <a href="/financing">Financing</a>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
+      <a href="/financing" class="btn btn-primary">Get Pre-Approved</a>
+    </div>
+  </header>
+
+  <!-- ── Trust strip ── -->
+  <div class="trust">
+    <div class="container trust__inner">
+      <span>HPI Clear</span><i>·</i>
+      <span>Financing Available</span><i>·</i>
+      <span>Trade-Ins Welcome</span><i>·</i>
+      <span>Low Miles</span><i>·</i>
+      <span>Nationwide Delivery</span>
+    </div>
+  </div>
+
+  <!-- ── Filter slider chips ── -->
+  <div class="chipbar">
+    <div class="container chipbar__inner">
+      <button class="chipbar__arrow" data-scroll="-1" aria-label="Scroll left">
+        <svg viewBox="0 0 24 24" class="ic"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <div class="chipbar__track" id="chipTrack">
+        <a href="/inventory" class="chip">All</a>
+        {% for m in MAKES %}<a href="/inventory?make={{ m }}" class="chip">{{ m }}</a>{% endfor %}
+        <a href="/inventory?body=Hatchback" class="chip">Hatchbacks</a>
+        <a href="/inventory?body=SUV" class="chip">SUVs</a>
+        <a href="/inventory?body=Sedan" class="chip">Saloons</a>
+        <a href="/inventory?max_price=5000" class="chip">Under £5k</a>
+        <a href="/inventory?max_price=10000" class="chip">Under £10k</a>
+      </div>
+      <button class="chipbar__arrow" data-scroll="1" aria-label="Scroll right">
+        <svg viewBox="0 0 24 24" class="ic"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Page content ── -->
+  <main class="page" id="pageMain">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ── Footer ── -->
+  <footer class="footer">
+    <div class="container footer__grid">
+      <div class="footer__col">
+        <div class="brand brand--footer">
+          <img src="/static/images/logo.svg" alt="" class="brand__emblem" />
+          <span class="brand__word">{{ BUSINESS.name }}</span>
+        </div>
+        <p class="footer__about">Quality pre-owned vehicles at honest prices. Financing available,
+          trade-ins welcome, and nationwide delivery to your door.</p>
+      </div>
+      <div class="footer__col">
+        <h4>Quick Links</h4>
+        <a href="/inventory">Inventory</a>
+        <a href="/financing">Financing</a>
+        <a href="/about">About Us</a>
+        <a href="/contact">Contact</a>
+      </div>
+      <div class="footer__col">
+        <h4>Top Makes</h4>
+        {% for m in MAKES %}<a href="/inventory?make={{ m }}">{{ m }}</a>{% endfor %}
+      </div>
+      <div class="footer__col">
+        <h4>Visit Us</h4>
+        <p class="footer__line">{{ BUSINESS.address }}</p>
+        <p class="footer__line"><a href="https://wa.me/{{ BUSINESS.whatsapp }}" target="_blank" rel="noopener">WhatsApp: {{ BUSINESS.phone }}</a></p>
+        {% if BUSINESS.telegram %}<p class="footer__line"><a href="https://t.me/+{{ BUSINESS.telegram }}" target="_blank" rel="noopener">Telegram: {{ BUSINESS.telegram_display }}</a></p>{% endif %}
+        <p class="footer__line"><a href="mailto:{{ BUSINESS.email }}">{{ BUSINESS.email }}</a></p>
+        <h4 class="footer__hours-h">Hours</h4>
+        <p class="footer__line">Mon–Fri: 9:00 AM – 7:00 PM</p>
+        <p class="footer__line">Sat: 9:00 AM – 5:00 PM</p>
+        <p class="footer__line">Sun: Closed</p>
+      </div>
+    </div>
+    <div class="footer__bar">
+      <div class="container footer__bar-inner">
+        <span>&copy; {{ current_year }} {{ BUSINESS.name }}. All rights reserved.</span>
+        <span>Prices exclude road tax and DVLA transfer fees.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ── Saved vehicles drawer ── -->
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <aside class="drawer" id="savedDrawer" aria-hidden="true">
+    <div class="drawer__head">
+      <h3>Your Garage</h3>
+      <button class="drawer__close" id="drawerClose" aria-label="Close">&times;</button>
+    </div>
+    <div class="drawer__body" id="savedList"></div>
+    <div class="drawer__foot">
+      <a href="/inventory" class="btn btn-outline btn-block">Browse Inventory</a>
+    </div>
+  </aside>
+
+  <!-- ── Request Info modal ── -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal__close" id="modalClose" aria-label="Close">&times;</button>
+      <h3 id="modalTitle" class="modal__title">Request Information</h3>
+      <p class="modal__sub" id="modalVehicle">Tell us how to reach you and we'll be in touch.</p>
+      <form id="infoForm" class="form">
+        <input type="hidden" name="vehicle_interest" id="infoVehicle" />
+        <input type="hidden" name="service" value="Information Request" />
+        <div class="form__row">
+          <div class="field"><label>First name</label><input name="first_name" required /></div>
+          <div class="field"><label>Last name</label><input name="last_name" required /></div>
+        </div>
+        <div class="form__row">
+          <div class="field"><label>Phone</label><input name="phone" required /></div>
+          <div class="field"><label>Email</label><input name="email" type="email" required /></div>
+        </div>
+        <div class="field"><label>Message</label><textarea name="details" rows="3" placeholder="I'm interested in this vehicle..."></textarea></div>
+        <button type="submit" class="btn btn-primary btn-block">Send Request</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── Toast ── -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script src="/static/js/animations.js?v={{ asset_v }}"></script>
+  <script src="/static/js/main.js?v={{ asset_v }}"></script>
+  {% block scripts %}{% endblock %}
+
+  <!--Start of Tawk.to Script-->
+  <script type="text/javascript">
+  var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+  (function(){
+  var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+  s1.async=true;
+  s1.src='https://embed.tawk.to/6a3a923555c29c1d4411636f/default';
+  s1.charset='UTF-8';
+  s1.setAttribute('crossorigin','*');
+  s0.parentNode.insertBefore(s1,s0);
+  })();
+  </script>
+  <!--End of Tawk.to Script-->
+</body>
+</html>
